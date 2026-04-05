@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JAVA 05.04.2026</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;}
+#box{width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+.option{display:block;margin:8px;text-align:left;}
+#timer{font-size:20px;color:red;font-weight:bold;}
+button{padding:10px 20px;margin:10px;}
+</style>
+
+<script>
+
+// 🔗 ADD YOUR GOOGLE APPS SCRIPT URL
+const API="https://script.google.com/macros/s/AKfycbz5tC-Lmb00TgTP_MXC_qKiDGNvqNQfv-BCloN8ckbrPzYJqwyEFY4sVBBTSoLX23-1/exec";
+
+// TIMER (40 minutes)
+let timeLeft=2400;
+
+// DATA
+let questions=[];
+let answers={};
+let current=0;
+let regNumber="";
+let timerInterval;
+let violation=false;
+
+// ✅ FIXED QUESTIONS ARRAY (NO DOUBLE ARRAY)
+let allQuestions = [
+  {"q":"Who developed Python?","options":["Dennis Ritchie","Guido van Rossum","James Gosling","Bjarne Stroustrup"],"answer":"Guido van Rossum"},
+  {"q":"Python is which type of language?","options":["Compiled","Interpreted","Assembly","Machine"],"answer":"Interpreted"},
+  {"q":"Which symbol is used for comments in Python?","options":["//","#","/*","--"],"answer":"#"},
+  {"q":"Which function prints output?","options":["echo()","print()","printf()","display()"],"answer":"print()"},
+  {"q":"Which function takes input?","options":["input()","scan()","read()","get()"],"answer":"input()"},
+  {"q":"Which data type is used for numbers?","options":["int","str","list","tuple"],"answer":"int"},
+  {"q":"Which data type is used for text?","options":["int","str","list","dict"],"answer":"str"},
+  {"q":"Which is a valid variable name?","options":["1var","var_1","var-1","var 1"],"answer":"var_1"},
+  {"q":"Which operator is used for assignment?","options":["==","=","!=","<="],"answer":"="},
+  {"q":"Which operator is used for equality check?","options":["=","==","!=","<"],"answer":"=="},
+  {"q":"Which keyword defines a variable?","options":["var","let","No keyword needed","define"],"answer":"No keyword needed"},
+  {"q":"Which data type is mutable?","options":["tuple","string","list","int"],"answer":"list"},
+  {"q":"Which data type is immutable?","options":["list","dict","set","tuple"],"answer":"tuple"},
+  {"q":"Which symbol is used to create list?","options":["()","{}","[]","<>"],"answer":"[]"},
+  {"q":"Which is a list?","options":["(1,2,3)","{1,2,3}","[1,2,3]","'123'"],"answer":"[1,2,3]"},
+  {"q":"How to access first element of list L?","options":["L(0)","L[0]","L{0}","L.0"],"answer":"L[0]"},
+  {"q":"Python indexing starts from?","options":["0","1","-1","Depends"],"answer":"0"},
+  {"q":"Which method adds element to list?","options":["add()","append()","insert()","push()"],"answer":"append()"},
+  {"q":"Which method removes element?","options":["delete()","remove()","pop()","Both remove() and pop()"],"answer":"Both remove() and pop()"},
+  {"q":"Which function returns length of list?","options":["size()","count()","len()","length()"],"answer":"len()"},
+  {"q":"Which keyword is used for condition?","options":["if","loop","case","switch"],"answer":"if"},
+  {"q":"Which keyword is used for alternative condition?","options":["else","elseif","elif","Both else and elif"],"answer":"Both else and elif"},
+  {"q":"Which keyword is used for multiple conditions?","options":["elif","case","switch","loop"],"answer":"elif"},
+  {"q":"Which operator is logical AND?","options":["&","&&","and","or"],"answer":"and"},
+  {"q":"Which operator is logical OR?","options":["||","or","&&","and"],"answer":"or"},
+  {"q":"Which operator is logical NOT?","options":["!","not","~","-"],"answer":"not"},
+  {"q":"Which operator is used for greater than?","options":[">","<","=","!="],"answer":">"},
+  {"q":"Which operator is used for less than?","options":["<",">","==","!="],"answer":"<"},
+  {"q":"Which indentation is correct in Python?","options":["No indentation","Spaces or tabs","Only tabs","Only spaces"],"answer":"Spaces or tabs"},
+  {"q":"Which statement is correct?","options":["Python uses braces","Python uses indentation","Python uses semicolons","Python uses brackets"],"answer":"Python uses indentation"},
+  {"q":"Which is a tuple?","options":["[1,2]","(1,2)","{1,2}","'1,2'"],"answer":"(1,2)"},
+  {"q":"Which method inserts element at specific position?","options":["append()","insert()","add()","push()"],"answer":"insert()"},
+  {"q":"Which method sorts list?","options":["sort()","arrange()","order()","rank()"],"answer":"sort()"},
+  {"q":"Which method reverses list?","options":["reverse()","rev()","flip()","invert()"],"answer":"reverse()"},
+  {"q":"Which keyword is used for loop?","options":["for","loop","iterate","repeat"],"answer":"for"},
+  {"q":"Which function converts string to int?","options":["str()","int()","float()","convert()"],"answer":"int()"},
+  {"q":"Which function converts int to string?","options":["int()","str()","float()","convert()"],"answer":"str()"},
+  {"q":"Which type stores key-value pairs?","options":["list","tuple","dict","set"],"answer":"dict"},
+  {"q":"Which bracket is used for dictionary?","options":["()","{}","[]","<>"],"answer":"{}"},
+  {"q":"Which method gets dictionary value?","options":["get()","fetch()","read()","value()"],"answer":"get()"},
+  {"q":"Which function returns maximum value?","options":["max()","min()","sum()","avg()"],"answer":"max()"},
+  {"q":"Which function returns minimum value?","options":["min()","max()","sum()","avg()"],"answer":"min()"},
+  {"q":"Which function returns sum?","options":["sum()","add()","total()","calc()"],"answer":"sum()"},
+  {"q":"Which operator is used for exponent?","options":["^","**","//","%"],"answer":"**"},
+  {"q":"Which operator is floor division?","options":["/","//","%","**"],"answer":"//"},
+  {"q":"Which operator gives remainder?","options":["%","/","//","**"],"answer":"%"},
+  {"q":"Which keyword is used to exit loop?","options":["break","stop","exit","return"],"answer":"break"},
+  {"q":"Which keyword skips iteration?","options":["continue","skip","pass","break"],"answer":"continue"},
+  {"q":"Which keyword does nothing?","options":["pass","skip","null","empty"],"answer":"pass"},
+  {"q":"Which function checks type?","options":["type()","check()","typeof()","class()"],"answer":"type()"},
+  {"q":"Which is correct boolean value?","options":["true","false","True","False"],"answer":"True"}
+]
+// 🔀 SHUFFLE
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+// START TEST
+function startTest(){
+
+let reg=document.getElementById("reg").value.trim();
+
+if(!/^[0-9]{16}$/.test(reg)){
+alert("Enter valid 16 digit register number");
+return;
+}
+
+regNumber=reg;
+
+if(localStorage.getItem("exam_"+reg)){
+alert("Already attended");
+return;
+}
+
+beginExam();
+}
+
+// BEGIN
+function beginExam(){
+
+questions=shuffle(allQuestions);
+
+document.getElementById("login").style.display="none";
+document.getElementById("test").style.display="block";
+
+enableAntiCheat();
+startTimer();
+loadQuestion();
+}
+
+// TIMER
+function startTimer(){
+timerInterval=setInterval(()=>{
+timeLeft--;
+
+let min=Math.floor(timeLeft/60);
+let sec=timeLeft%60;
+
+document.getElementById("timer").innerText =
+"Time Left: "+min+"m "+sec+"s";
+
+if(timeLeft<=0){
+submitTest();
+}
+},1000);
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+
+let q=questions[current];
+
+let html="<h3>Question "+(current+1)+" / "+questions.length+"</h3>";
+html+="<p>"+q.q+"</p>";
+
+q.options.forEach(o=>{
+html+=`
+<label class="option">
+<input type="radio" name="opt" value="${o}"> ${o}
+</label>`;
+});
+
+document.getElementById("question").innerHTML=html;
+
+// restore selection
+if(answers[current]){
+document.querySelectorAll('input[name="opt"]').forEach(r=>{
+if(r.value===answers[current]) r.checked=true;
+});
+}
+}
+
+// NEXT
+function next(){
+
+let opt=document.querySelector('input[name="opt"]:checked');
+
+if(!opt){
+alert("Select answer");
+return;
+}
+
+answers[current]=opt.value;
+current++;
+
+if(current>=questions.length){
+submitTest();
+return;
+}
+
+loadQuestion();
+}
+
+// SCORE
+function calculateScore(){
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(answers[i]){
+if(answers[i]===q.answer){
+score+=1;
+}else{
+score-=0.25;
+}
+}
+});
+
+return score.toFixed(2);
+}
+
+// 🔒 ANTI CHEAT
+function enableAntiCheat(){
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+violation=true;
+alert("Tab switch detected!");
+submitTest();
+}
+});
+
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("paste",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{
+if(window.outerWidth - window.innerWidth > 150){
+violation=true;
+submitTest();
+}
+},1000);
+
+}
+
+// CSV
+function downloadCSV(score){
+
+let csv="Register,Score\n";
+csv+=`${regNumber},${score}`;
+
+let blob=new Blob([csv],{type:"text/csv"});
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+a.href=url;
+a.download="result.csv";
+a.click();
+}
+
+// SUBMIT
+function submitTest(){
+
+clearInterval(timerInterval);
+
+let score=calculateScore();
+
+localStorage.setItem("exam_"+regNumber,"done");
+
+document.body.innerHTML="<h2>Submitting...</h2>";
+
+if(API){
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+register:regNumber,
+score:score,
+violation:violation,
+answers:JSON.stringify(answers)
+})
+});
+}
+
+setTimeout(()=>{
+document.body.innerHTML=
+"<h2>Submitted</h2><h3>Score: "+score+"</h3>";
+
+downloadCSV(score);
+},1000);
+}
+
+</script>
+</head>
+
+<body>
+
+<div id="box">
+
+<div id="login">
+<h2>Enter Register Number</h2>
+<input type="text" id="reg" placeholder="16 digit register number">
+<br><br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<div id="test" style="display:none;">
+<div id="timer"></div>
+<div id="question"></div>
+<br>
+<button onclick="next()">Next</button>
+</div>
+
+</div>
+
+</body>
+</html>
